@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi Bola Voli - Penjasorkes Kelas 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .volleyball-animation {
+            animation: volleyBounce 3s infinite;
+        }
+        
+        @keyframes volleyBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-30px) rotate(90deg); }
+            50% { transform: translateY(-15px) rotate(180deg); }
+            75% { transform: translateY(-25px) rotate(270deg); }
+        }
+        
+        .court-bg {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff6b35 100%);
+            background-size: 30px 30px;
+        }
+        
+        .net-pattern {
+            background-image: 
+                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .correct-answer {
+            animation: correctSpike 0.8s ease-in-out;
+        }
+        
+        @keyframes correctSpike {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); background-color: #10b981; }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        
+        .wrong-answer {
+            animation: wrongBlock 0.8s ease-in-out;
+        }
+        
+        @keyframes wrongBlock {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-8px) rotate(-3deg); background-color: #ef4444; }
+            75% { transform: translateX(8px) rotate(3deg); background-color: #ef4444; }
+        }
+        
+        .score-animation {
+            animation: scoreGlow 2s infinite;
+        }
+        
+        @keyframes scoreGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 107, 53, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.8); }
+        }
+    </style>
+</head>
+<body class="court-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex justify-center items-center mb-4">
+                <div class="volleyball-animation text-6xl">🏐</div>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2 drop-shadow-lg">Game Edukasi Bola Voli</h1>
+            <p class="text-xl text-orange-100">Penjasorkes Kelas 10 - Materi Bola Voli</p>
+            <div class="mt-4 text-white">
+                <span class="inline-block mx-2">🏆 Raih Skor Tertinggi!</span>
+                <span class="inline-block mx-2">⚡ Kuasai Teknik Voli!</span>
+            </div>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-white rounded-xl shadow-2xl p-6 flex space-x-8 score-animation">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-orange-600" id="score">0</div>
+                    <div class="text-sm text-gray-600 font-semibold">Skor</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-blue-600" id="question-number">1</div>
+                    <div class="text-sm text-gray-600 font-semibold">Soal ke</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-purple-600" id="total-questions">15</div>
+                    <div class="text-sm text-gray-600 font-semibold">Total Soal</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-green-600" id="streak">0</div>
+                    <div class="text-sm text-gray-600 font-semibold">Streak</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div class="max-w-5xl mx-auto">
+            <!-- Question Card -->
+            <div class="bg-white rounded-xl shadow-2xl p-8 mb-6 net-pattern" id="question-card">
+                <div class="text-center mb-6">
+                    <div class="flex justify-center mb-4">
+                        <div class="bg-orange-500 text-white px-4 py-2 rounded-full font-bold">
+                            <span id="category">Teknik Dasar</span>
+                        </div>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4" id="question-text">
+                        Berapa jumlah pemain bola voli dalam satu tim yang bermain di lapangan?
+                    </h2>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-orange-400 to-red-500 h-3 rounded-full transition-all duration-500" id="progress-bar" style="width: 6.67%"></div>
+                    </div>
+                    <div class="mt-2 text-sm text-gray-600">
+                        Progress: <span id="progress-text">1/15</span>
+                    </div>
+                </div>
+
+                <!-- Answer Options -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="answers-container">
+                    <button class="answer-btn bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg" data-answer="A">
+                        A. 5 pemain
+                    </button>
+                    <button class="answer-btn bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg" data-answer="B">
+                        B. 6 pemain
+                    </button>
+                    <button class="answer-btn bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg" data-answer="C">
+                        C. 7 pemain
+                    </button>
+                    <button class="answer-btn bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg" data-answer="D">
+                        D. 8 pemain
+                    </button>
+                </div>
+
+                <!-- Hint Section -->
+                <div class="mt-6 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400" id="hint-section" style="display: none;">
+                    <div class="flex items-center">
+                        <span class="text-yellow-600 mr-2">💡</span>
+                        <span class="font-semibold text-yellow-800">Petunjuk:</span>
+                    </div>
+                    <p class="text-yellow-700 mt-1" id="hint-text"></p>
+                </div>
+            </div>
+
+            <!-- Result Card (Hidden initially) -->
+            <div class="bg-white rounded-xl shadow-2xl p-8 text-center hidden" id="result-card">
+                <div class="text-8xl mb-4" id="result-emoji">🏆</div>
+                <h2 class="text-4xl font-bold mb-4" id="result-title">Selamat!</h2>
+                <p class="text-xl text-gray-600 mb-6" id="result-message">Anda telah menyelesaikan game edukasi bola voli!</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-gradient-to-r from-green-400 to-green-500 text-white p-4 rounded-lg">
+                        <div class="text-2xl font-bold" id="final-score">0/15</div>
+                        <div class="text-sm">Skor Akhir</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-400 to-blue-500 text-white p-4 rounded-lg">
+                        <div class="text-2xl font-bold" id="final-percentage">0%</div>
+                        <div class="text-sm">Persentase</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-purple-400 to-purple-500 text-white p-4 rounded-lg">
+                        <div class="text-2xl font-bold" id="final-streak">0</div>
+                        <div class="text-sm">Streak Terbaik</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center space-x-4">
+                    <button class="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 transform hover:scale-105" onclick="restartGame()">
+                        🔄 Main Lagi
+                    </button>
+                    <button class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 transform hover:scale-105" onclick="showReview()">
+                        📚 Review Materi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Educational Info Panel -->
+        <div class="max-w-5xl mx-auto mt-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="mr-2">🏐</span>
+                    Tahukah Kamu?
+                </h3>
+                <p class="text-gray-600 text-lg" id="fun-fact">
+                    Bola voli diciptakan pada tahun 1895 oleh William G. Morgan di Massachusetts, Amerika Serikat!
+                </p>
+            </div>
+        </div>
+
+        <!-- Review Modal (Hidden initially) -->
+        <div class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" id="review-modal">
+            <div class="bg-white rounded-xl p-8 max-w-4xl max-h-96 overflow-y-auto m-4">
+                <h3 class="text-2xl font-bold mb-4">📚 Review Materi Bola Voli</h3>
+                <div id="review-content" class="space-y-4"></div>
+                <button class="mt-6 bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg" onclick="closeReview()">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Berapa jumlah pemain bola voli dalam satu tim yang bermain di lapangan?",
+                options: ["A. 5 pemain", "B. 6 pemain", "C. 7 pemain", "D. 8 pemain"],
+                correct: "B",
+                category: "Teknik Dasar",
+                fact: "Setiap tim bola voli terdiri dari 6 pemain yang bermain di lapangan dengan posisi yang telah ditentukan.",
+                hint: "Ingat formasi pemain voli: 3 di depan dan 3 di belakang!"
+            },
+            {
+                question: "Berapa tinggi net bola voli untuk putra?",
+                options: ["A. 2,24 meter", "B. 2,43 meter", "C. 2,50 meter", "D. 2,35 meter"],
+                correct: "B",
+                category: "Peraturan",
+                fact: "Net bola voli putra setinggi 2,43 meter, sedangkan untuk putri 2,24 meter.",
+                hint: "Net putra lebih tinggi daripada net putri sekitar 19 cm."
+            },
+            {
+                question: "Apa nama teknik memukul bola keras ke bawah melewati net?",
+                options: ["A. Serve", "B. Pass", "C. Spike/Smash", "D. Block"],
+                correct: "C",
+                category: "Teknik Serangan",
+                fact: "Spike atau smash adalah teknik serangan utama dalam bola voli untuk mencetak poin.",
+                hint: "Teknik ini dilakukan dengan melompat dan memukul bola sekeras mungkin."
+            },
+            {
+                question: "Berapa kali sentuhan maksimal yang diperbolehkan dalam satu tim sebelum bola harus dikembalikan?",
+                options: ["A. 2 kali", "B. 3 kali", "C. 4 kali", "D. 5 kali"],
+                correct: "B",
+                category: "Peraturan",
+                fact: "Setiap tim maksimal boleh menyentuh bola 3 kali sebelum mengembalikannya ke lapangan lawan.",
+                hint: "Biasanya: pass bawah, set up, lalu spike!"
+            },
+            {
+                question: "Apa nama teknik dasar menerima bola dengan kedua lengan?",
+                options: ["A. Overhead pass", "B. Underhand pass", "C. Spike", "D. Serve"],
+                correct: "B",
+                category: "Teknik Dasar",
+                fact: "Underhand pass atau pass bawah adalah teknik dasar untuk menerima servis atau serangan lawan.",
+                hint: "Teknik ini menggunakan kedua lengan yang dirapatkan."
+            },
+            {
+                question: "Dalam sistem rally point, berapa poin yang dibutuhkan untuk memenangkan satu set?",
+                options: ["A. 21 poin", "B. 25 poin", "C. 30 poin", "D. 15 poin"],
+                correct: "B",
+                category: "Peraturan",
+                fact: "Dalam sistem rally point, tim yang pertama mencapai 25 poin dengan selisih minimal 2 poin memenangkan set.",
+                hint: "Sistem ini membuat setiap rally menghasilkan poin."
+            },
+            {
+                question: "Apa nama posisi pemain yang bertugas mengatur serangan?",
+                options: ["A. Spiker", "B. Libero", "C. Setter", "D. Blocker"],
+                correct: "C",
+                category: "Posisi Pemain",
+                fact: "Setter adalah pemain yang bertugas mengumpan bola kepada penyerang untuk melakukan spike.",
+                hint: "Pemain ini seperti 'playmaker' dalam bola voli."
+            },
+            {
+                question: "Teknik bertahan dengan mengangkat kedua tangan di atas net disebut?",
+                options: ["A. Dig", "B. Block", "C. Receive", "D. Set"],
+                correct: "B",
+                category: "Teknik Bertahan",
+                fact: "Block adalah teknik bertahan dengan mengangkat kedua tangan untuk menghalau serangan lawan.",
+                hint: "Teknik ini dilakukan di dekat net untuk menahan spike lawan."
+            },
+            {
+                question: "Berapa ukuran panjang lapangan bola voli?",
+                options: ["A. 16 meter", "B. 18 meter", "C. 20 meter", "D. 22 meter"],
+                correct: "B",
+                category: "Peraturan",
+                fact: "Lapangan bola voli berukuran 18 x 9 meter, dibagi menjadi dua bagian sama besar oleh net.",
+                hint: "Lapangan dibagi dua sama besar oleh net di tengah."
+            },
+            {
+                question: "Apa nama pemain khusus yang hanya boleh bermain di belakang?",
+                options: ["A. Setter", "B. Spiker", "C. Libero", "D. Captain"],
+                correct: "C",
+                category: "Posisi Pemain",
+                fact: "Libero adalah pemain bertahan khusus yang mengenakan jersey berbeda dan tidak boleh melakukan spike.",
+                hint: "Pemain ini mengenakan jersey warna berbeda dari rekan setimnya."
+            },
+            {
+                question: "Teknik servis dengan memukul bola dari atas kepala disebut?",
+                options: ["A. Underhand serve", "B. Overhand serve", "C. Jump serve", "D. Float serve"],
+                correct: "B",
+                category: "Teknik Servis",
+                fact: "Overhand serve adalah teknik servis dengan memukul bola dari atas kepala, lebih kuat dari underhand serve.",
+                hint: "Teknik ini dilakukan dengan mengangkat tangan ke atas kepala."
+            },
+            {
+                question: "Berapa jumlah set maksimal dalam pertandingan bola voli?",
+                options: ["A. 3 set", "B. 4 set", "C. 5 set", "D. 6 set"],
+                correct: "C",
+                category: "Peraturan",
+                fact: "Pertandingan bola voli maksimal 5 set, dengan sistem best of five (siapa yang menang 3 set duluan).",
+                hint: "Tim yang menang 3 set terlebih dahulu menjadi pemenang."
+            },
+            {
+                question: "Apa yang dimaksud dengan rotasi dalam bola voli?",
+                options: ["A. Pergantian pemain", "B. Perpindahan posisi searah jarum jam", "C. Teknik memukul bola", "D. Strategi permainan"],
+                correct: "B",
+                category: "Peraturan",
+                fact: "Rotasi adalah perpindahan posisi pemain searah jarum jam setiap kali tim merebut hak servis.",
+                hint: "Pemain bergerak ke posisi berikutnya setiap dapat servis."
+            },
+            {
+                question: "Teknik mengumpan bola kepada penyerang disebut?",
+                options: ["A. Pass", "B. Set", "C. Dig", "D. Serve"],
+                correct: "B",
+                category: "Teknik Dasar",
+                fact: "Set atau setting adalah teknik mengumpan bola dengan ujung jari untuk memudahkan penyerang melakukan spike.",
+                hint: "Teknik ini menggunakan ujung jari kedua tangan."
+            },
+            {
+                question: "Dalam bola voli, area mana yang tidak boleh diinjak saat melakukan servis?",
+                options: ["A. Garis samping", "B. Garis belakang", "C. Area servis", "D. Garis tengah"],
+                correct: "B",
+                category: "Peraturan",
+                fact: "Saat melakukan servis, pemain tidak boleh menginjak atau melewati garis belakang lapangan.",
+                hint: "Pemain harus berada di belakang garis belakang saat servis."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let gameFinished = false;
+        let wrongAnswers = [];
+
+        const funFacts = [
+            "Bola voli diciptakan pada tahun 1895 oleh William G. Morgan di Massachusetts!",
+            "Awalnya bola voli disebut 'Mintonette' sebelum berganti nama menjadi volleyball.",
+            "Bola voli menjadi olahraga Olimpiade pada tahun 1964 di Tokyo, Jepang.",
+            "Brasil adalah negara tersukses dalam bola voli Olimpiade dengan 23 medali!",
+            "Spike tercepat dalam bola voli pernah mencapai kecepatan 132 km/jam!",
+            "Libero diperkenalkan dalam bola voli pada tahun 1996 untuk meningkatkan kualitas pertahanan.",
+            "Bola voli pantai menjadi olahraga Olimpiade pada tahun 1996 di Atlanta.",
+            "Federasi Bola Voli Internasional (FIVB) didirikan pada tahun 1947 di Paris."
+        ];
+
+        function updateDisplay() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('question-number').textContent = currentQuestion + 1;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('progress-bar').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+            document.getElementById('progress-text').textContent = `${currentQuestion + 1}/${questions.length}`;
+        }
+
+        function displayQuestion() {
+            if (currentQuestion >= questions.length) {
+                showResults();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('category').textContent = question.category;
+            
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            answerButtons.forEach((btn, index) => {
+                btn.textContent = question.options[index];
+                btn.dataset.answer = question.options[index].charAt(0);
+                btn.className = 'answer-btn bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg';
+                btn.disabled = false;
+            });
+
+            // Hide hint initially
+            document.getElementById('hint-section').style.display = 'none';
+
+            // Update fun fact
+            const randomFact = funFacts[Math.floor(Math.random() * funFacts.length)];
+            document.getElementById('fun-fact').textContent = randomFact;
+
+            updateDisplay();
+        }
+
+        function showHint() {
+            const question = questions[currentQuestion];
+            document.getElementById('hint-text').textContent = question.hint;
+            document.getElementById('hint-section').style.display = 'block';
+        }
+
+        function checkAnswer(selectedAnswer) {
+            const question = questions[currentQuestion];
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            
+            answerButtons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.answer === question.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.className = 'answer-btn bg-green-500 text-white font-semibold py-4 px-6 rounded-xl shadow-lg';
+                } else if (btn.dataset.answer === selectedAnswer && selectedAnswer !== question.correct) {
+                    btn.classList.add('wrong-answer');
+                    btn.className = 'answer-btn bg-red-500 text-white font-semibold py-4 px-6 rounded-xl shadow-lg';
+                }
+            });
+
+            if (selectedAnswer === question.correct) {
+                score++;
+                streak++;
+                maxStreak = Math.max(maxStreak, streak);
+            } else {
+                streak = 0;
+                wrongAnswers.push({
+                    question: question.question,
+                    correct: question.correct,
+                    selected: selectedAnswer,
+                    explanation: question.fact
+                });
+            }
+
+            // Update fun fact with question-specific fact
+            document.getElementById('fun-fact').textContent = question.fact;
+
+            setTimeout(() => {
+                currentQuestion++;
+                displayQuestion();
+            }, 2500);
+        }
+
+        function showResults() {
+            document.getElementById('question-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            let emoji, title, message;
+
+            if (percentage >= 90) {
+                emoji = '🏆';
+                title = 'Master Bola Voli!';
+                message = 'Luar biasa! Anda sangat menguasai materi bola voli!';
+            } else if (percentage >= 80) {
+                emoji = '🥇';
+                title = 'Excellent!';
+                message = 'Hebat! Pengetahuan bola voli Anda sangat baik!';
+            } else if (percentage >= 70) {
+                emoji = '🥈';
+                title = 'Great Job!';
+                message = 'Bagus! Anda cukup menguasai materi bola voli!';
+            } else if (percentage >= 60) {
+                emoji = '🥉';
+                title = 'Good Effort!';
+                message = 'Tidak buruk! Terus belajar untuk hasil yang lebih baik!';
+            } else {
+                emoji = '📚';
+                title = 'Keep Learning!';
+                message = 'Jangan menyerah! Mari pelajari lebih dalam tentang bola voli!';
+            }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-message').textContent = message;
+            document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+            document.getElementById('final-percentage').textContent = `${percentage}%`;
+            document.getElementById('final-streak').textContent = maxStreak;
+        }
+
+        function showReview() {
+            const reviewContent = document.getElementById('review-content');
+            reviewContent.innerHTML = '';
+
+            if (wrongAnswers.length === 0) {
+                reviewContent.innerHTML = '<p class="text-green-600 font-semibold">🎉 Sempurna! Anda menjawab semua soal dengan benar!</p>';
+            } else {
+                wrongAnswers.forEach((item, index) => {
+                    const reviewItem = document.createElement('div');
+                    reviewItem.className = 'border-l-4 border-red-400 pl-4 py-2';
+                    reviewItem.innerHTML = `
+                        <h4 class="font-semibold text-gray-800">Soal ${index + 1}:</h4>
+                        <p class="text-gray-600 mb-2">${item.question}</p>
+                        <p class="text-red-600">❌ Jawaban Anda: ${item.selected}</p>
+                        <p class="text-green-600">✅ Jawaban Benar: ${item.correct}</p>
+                        <p class="text-blue-600 text-sm mt-1">💡 ${item.explanation}</p>
+                    `;
+                    reviewContent.appendChild(reviewItem);
+                });
+            }
+
+            document.getElementById('review-modal').classList.remove('hidden');
+            document.getElementById('review-modal').classList.add('flex');
+        }
+
+        function closeReview() {
+            document.getElementById('review-modal').classList.add('hidden');
+            document.getElementById('review-modal').classList.remove('flex');
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            gameFinished = false;
+            wrongAnswers = [];
+            
+            document.getElementById('result-card').classList.add('hidden');
+            document.getElementById('question-card').classList.remove('hidden');
+            
+            displayQuestion();
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            displayQuestion();
+            
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        checkAnswer(this.dataset.answer);
+                    }
+                });
+            });
+
+            // Add hint button functionality
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'h' || e.key === 'H') {
+                    showHint();
+                }
+            });
+        });
+
+        // Add double-click for hint
+        document.getElementById('question-text').addEventListener('dblclick', showHint);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fcfb6ff2cdf888',t:'MTc1Nzk5MDI0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Basket Penjasorkes Kelas 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .bounce-ball {
+            animation: bounceBall 1s ease-in-out infinite;
+        }
+        
+        @keyframes bounceBall {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .correct-answer {
+            animation: correctPulse 0.8s ease-in-out;
+        }
+        
+        @keyframes correctPulse {
+            0% { background-color: rgb(34, 197, 94); transform: scale(1); }
+            50% { background-color: rgb(22, 163, 74); transform: scale(1.05); }
+            100% { background-color: rgb(34, 197, 94); transform: scale(1); }
+        }
+        
+        .wrong-answer {
+            animation: wrongShake 0.6s ease-in-out;
+        }
+        
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+        
+        .basketball-court {
+            background: linear-gradient(45deg, #8B4513 25%, transparent 25%), 
+                        linear-gradient(-45deg, #8B4513 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #8B4513 75%), 
+                        linear-gradient(-45deg, transparent 75%, #8B4513 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-orange-400 via-red-500 to-yellow-500 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="bounce-ball inline-block text-6xl mb-4">🏀</div>
+            <h1 class="text-4xl font-bold text-white mb-2">Game Basket Penjasorkes</h1>
+            <p class="text-xl text-white opacity-90">Kelas 10 - Kuasai Teknik dan Strategi Basket!</p>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="flex justify-center gap-4 mb-8 flex-wrap">
+            <div class="bg-white rounded-lg px-4 py-3 shadow-lg min-w-[100px]">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-orange-600" id="score">0</div>
+                    <div class="text-sm text-gray-600">Poin</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg px-4 py-3 shadow-lg min-w-[100px]">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-red-600" id="level">1</div>
+                    <div class="text-sm text-gray-600">Level</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg px-4 py-3 shadow-lg min-w-[100px]">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-yellow-600" id="streak">0</div>
+                    <div class="text-sm text-gray-600">Streak</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg px-4 py-3 shadow-lg min-w-[100px]">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600" id="shots">0</div>
+                    <div class="text-sm text-gray-600">Shots</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div class="max-w-5xl mx-auto">
+            <!-- Start Screen -->
+            <div id="startScreen" class="bg-white rounded-2xl shadow-2xl p-8 text-center">
+                <div class="text-8xl mb-6">🏀</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Selamat Datang di Game Basket!</h2>
+                <p class="text-lg text-gray-600 mb-6">Pelajari teknik dasar, peraturan, dan strategi permainan basket untuk kelas 10</p>
+                
+                <div class="grid md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-orange-50 p-6 rounded-xl border-2 border-orange-200">
+                        <div class="text-3xl mb-3">🎯</div>
+                        <h3 class="font-bold text-orange-800 mb-2">Teknik Dasar</h3>
+                        <p class="text-sm text-orange-600">Dribbling, shooting, passing, dan defense</p>
+                    </div>
+                    <div class="bg-red-50 p-6 rounded-xl border-2 border-red-200">
+                        <div class="text-3xl mb-3">📋</div>
+                        <h3 class="font-bold text-red-800 mb-2">Peraturan</h3>
+                        <p class="text-sm text-red-600">Aturan permainan, pelanggaran, dan scoring</p>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-xl border-2 border-yellow-200">
+                        <div class="text-3xl mb-3">🏆</div>
+                        <h3 class="font-bold text-yellow-800 mb-2">Strategi</h3>
+                        <p class="text-sm text-yellow-600">Formasi, taktik, dan permainan tim</p>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="bg-gradient-to-r from-orange-500 to-red-600 text-white px-10 py-4 rounded-full text-xl font-bold hover:from-orange-600 hover:to-red-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                    🏀 Mulai Bermain
+                </button>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="gameScreen" class="hidden">
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl shadow-2xl p-8 mb-6 slide-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center">
+                            <div class="text-4xl mr-4" id="questionEmoji">🏀</div>
+                            <div>
+                                <div class="text-sm font-medium text-gray-500" id="questionCategory">Kategori</div>
+                                <div class="text-sm text-gray-400" id="questionDifficulty">Tingkat Kesulitan</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500">Pertanyaan</div>
+                            <div class="text-lg font-bold text-gray-700" id="questionCounter">1/15</div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4" id="questionText">Pertanyaan akan muncul di sini</h3>
+                    
+                    <div class="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-6 border-l-4 border-orange-500" id="questionDescription">
+                        <p class="text-gray-700">Deskripsi atau konteks pertanyaan akan muncul di sini</p>
+                    </div>
+                </div>
+
+                <!-- Answer Options -->
+                <div class="grid md:grid-cols-2 gap-4 mb-6" id="answerOptions">
+                    <!-- Options will be generated by JavaScript -->
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-lg font-medium text-gray-700">Progress Game</span>
+                        <span class="text-sm text-gray-500" id="progressText">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div class="bg-gradient-to-r from-orange-500 to-red-600 h-4 rounded-full transition-all duration-500" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="resultScreen" class="hidden bg-white rounded-2xl shadow-2xl p-8 text-center">
+                <div class="text-8xl mb-6" id="resultEmoji">🏆</div>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4" id="resultTitle">Hasil Permainan</h2>
+                <div class="text-xl text-gray-600 mb-8" id="resultMessage">Pesan hasil akan muncul di sini</div>
+                
+                <!-- Final Stats -->
+                <div class="grid md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-orange-50 p-6 rounded-xl border-2 border-orange-200">
+                        <div class="text-3xl font-bold text-orange-600" id="finalScore">0</div>
+                        <div class="text-sm text-orange-800 font-medium">Total Poin</div>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-xl border-2 border-green-200">
+                        <div class="text-3xl font-bold text-green-600" id="correctAnswers">0</div>
+                        <div class="text-sm text-green-800 font-medium">Jawaban Benar</div>
+                    </div>
+                    <div class="bg-red-50 p-6 rounded-xl border-2 border-red-200">
+                        <div class="text-3xl font-bold text-red-600" id="finalLevel">1</div>
+                        <div class="text-sm text-red-800 font-medium">Level Tercapai</div>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-xl border-2 border-yellow-200">
+                        <div class="text-3xl font-bold text-yellow-600" id="maxStreak">0</div>
+                        <div class="text-sm text-yellow-800 font-medium">Max Streak</div>
+                    </div>
+                </div>
+
+                <!-- Performance Analysis -->
+                <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Analisis Performa</h3>
+                    <div class="grid md:grid-cols-3 gap-4 text-sm">
+                        <div class="text-center">
+                            <div class="font-bold text-blue-600" id="techniqueScore">0%</div>
+                            <div class="text-gray-600">Teknik Dasar</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-bold text-purple-600" id="rulesScore">0%</div>
+                            <div class="text-gray-600">Peraturan</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-bold text-indigo-600" id="strategyScore">0%</div>
+                            <div class="text-gray-600">Strategi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <button onclick="startGame()" class="bg-gradient-to-r from-green-500 to-blue-600 text-white px-8 py-3 rounded-full font-bold hover:from-green-600 hover:to-blue-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                        🔄 Main Lagi
+                    </button>
+                    <button onclick="showStartScreen()" class="bg-gradient-to-r from-gray-500 to-gray-600 text-white px-8 py-3 rounded-full font-bold hover:from-gray-600 hover:to-gray-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                        🏠 Menu Utama
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game data - Basketball questions for grade 10
+        const questions = [
+            {
+                category: "Teknik Dasar",
+                difficulty: "Mudah",
+                emoji: "⛹️‍♂️",
+                question: "Apa nama teknik menggiring bola dalam basket?",
+                description: "Teknik dasar untuk mengontrol bola sambil bergerak di lapangan dengan memantulkan bola ke lantai menggunakan satu tangan.",
+                correct: "Dribbling",
+                options: ["Dribbling", "Shooting", "Passing", "Blocking"],
+                type: "technique"
+            },
+            {
+                category: "Peraturan",
+                difficulty: "Mudah",
+                emoji: "🏀",
+                question: "Berapa poin yang didapat untuk tembakan dari dalam area three-point?",
+                description: "Sistem penilaian dalam basket berbeda tergantung dari mana pemain melakukan tembakan ke ring.",
+                correct: "2 poin",
+                options: ["1 poin", "2 poin", "3 poin", "4 poin"],
+                type: "rules"
+            },
+            {
+                category: "Teknik Dasar",
+                difficulty: "Sedang",
+                emoji: "🎯",
+                question: "Teknik shooting yang benar adalah?",
+                description: "Posisi dan gerakan yang tepat saat melakukan tembakan ke ring basket untuk meningkatkan akurasi.",
+                correct: "Follow through dengan pergelangan tangan",
+                options: ["Lempar dengan kedua tangan", "Follow through dengan pergelangan tangan", "Tembak sambil melompat tinggi", "Gunakan tenaga penuh"],
+                type: "technique"
+            },
+            {
+                category: "Peraturan",
+                difficulty: "Sedang",
+                emoji: "⏰",
+                question: "Berapa lama waktu permainan basket dalam satu quarter?",
+                description: "Durasi waktu standar untuk setiap babak dalam permainan basket profesional dan sekolah.",
+                correct: "10 menit",
+                options: ["8 menit", "10 menit", "12 menit", "15 menit"],
+                type: "rules"
+            },
+            {
+                category: "Teknik Dasar",
+                difficulty: "Mudah",
+                emoji: "🤝",
+                question: "Jenis passing yang dilakukan dengan kedua tangan dari dada adalah?",
+                description: "Teknik mengoper bola yang paling dasar dan sering digunakan dalam permainan basket.",
+                correct: "Chest Pass",
+                options: ["Chest Pass", "Bounce Pass", "Overhead Pass", "Behind Back Pass"],
+                type: "technique"
+            },
+            {
+                category: "Strategi",
+                difficulty: "Sedang",
+                emoji: "🛡️",
+                question: "Apa yang dimaksud dengan zone defense?",
+                description: "Salah satu strategi bertahan dalam basket dimana setiap pemain memiliki area tanggung jawab tertentu.",
+                correct: "Pertahanan berdasarkan area lapangan",
+                options: ["Pertahanan satu lawan satu", "Pertahanan berdasarkan area lapangan", "Pertahanan dengan pressing", "Pertahanan pasif"],
+                type: "strategy"
+            },
+            {
+                category: "Peraturan",
+                difficulty: "Sulit",
+                emoji: "🚫",
+                question: "Apa yang dimaksud dengan traveling violation?",
+                description: "Salah satu pelanggaran dalam basket yang berkaitan dengan gerakan kaki pemain saat memegang bola.",
+                correct: "Berjalan lebih dari 2 langkah tanpa dribbling",
+                options: ["Dribbling dengan kedua tangan", "Berjalan lebih dari 2 langkah tanpa dribbling", "Memegang bola lebih dari 5 detik", "Keluar dari garis lapangan"],
+                type: "rules"
+            },
+            {
+                category: "Teknik Dasar",
+                difficulty: "Sulit",
+                emoji: "🏃‍♂️",
+                question: "Teknik pivot yang benar adalah?",
+                description: "Gerakan memutar badan dengan satu kaki sebagai poros untuk menghindari lawan atau mencari posisi tembak.",
+                correct: "Satu kaki tetap di tempat sebagai poros",
+                options: ["Kedua kaki bergerak bersamaan", "Satu kaki tetap di tempat sebagai poros", "Melompat sambil berputar", "Bergerak mundur sambil berputar"],
+                type: "technique"
+            },
+            {
+                category: "Strategi",
+                difficulty: "Mudah",
+                emoji: "⚡",
+                question: "Apa tujuan dari fast break?",
+                description: "Strategi menyerang dalam basket yang dilakukan dengan tempo cepat setelah merebut bola dari lawan.",
+                correct: "Mencetak poin dengan cepat sebelum lawan siap bertahan",
+                options: ["Mengulur waktu permainan", "Mencetak poin dengan cepat sebelum lawan siap bertahan", "Menguasai bola lebih lama", "Membuat lawan lelah"],
+                type: "strategy"
+            },
+            {
+                category: "Peraturan",
+                difficulty: "Sedang",
+                emoji: "👥",
+                question: "Berapa jumlah pemain dalam satu tim yang bermain di lapangan?",
+                description: "Jumlah pemain yang diizinkan berada di lapangan untuk setiap tim dalam satu waktu permainan.",
+                correct: "5 pemain",
+                options: ["4 pemain", "5 pemain", "6 pemain", "7 pemain"],
+                type: "rules"
+            },
+            {
+                category: "Teknik Dasar",
+                difficulty: "Sedang",
+                emoji: "🤲",
+                question: "Kapan sebaiknya menggunakan bounce pass?",
+                description: "Situasi yang tepat untuk menggunakan teknik passing dengan memantulkan bola ke lantai terlebih dahulu.",
+                correct: "Saat ada lawan di antara passer dan receiver",
+                options: ["Saat jarak jauh", "Saat ada lawan di antara passer dan receiver", "Saat ingin passing cepat", "Saat receiver lebih tinggi"],
+                type: "technique"
+            },
+            {
+                category: "Strategi",
+                difficulty: "Sulit",
+                question: "Apa yang dimaksud dengan pick and roll?",
+                emoji: "🔄",
+                description: "Strategi menyerang yang melibatkan kerjasama dua pemain untuk menciptakan ruang tembak atau jalur ke ring.",
+                correct: "Screen kemudian roll ke ring",
+                options: ["Passing cepat antar pemain", "Screen kemudian roll ke ring", "Pertahanan zona", "Rebound ofensif"],
+                type: "strategy"
+            },
+            {
+                category: "Peraturan",
+                difficulty: "Sulit",
+                emoji: "⏱️",
+                question: "Berapa lama waktu shot clock dalam basket?",
+                description: "Batas waktu yang diberikan kepada tim untuk melakukan tembakan setelah menguasai bola.",
+                correct: "24 detik",
+                options: ["20 detik", "24 detik", "30 detik", "35 detik"],
+                type: "rules"
+            },
+            {
+                category: "Teknik Dasar",
+                difficulty: "Sulit",
+                emoji: "🏀",
+                question: "Posisi tangan yang benar saat free throw adalah?",
+                description: "Teknik yang tepat untuk melakukan lemparan bebas dengan akurasi tinggi.",
+                correct: "Tangan dominan di belakang bola, tangan lain di samping",
+                options: ["Kedua tangan di samping bola", "Tangan dominan di belakang bola, tangan lain di samping", "Kedua tangan di belakang bola", "Satu tangan saja"],
+                type: "technique"
+            },
+            {
+                category: "Strategi",
+                difficulty: "Sedang",
+                emoji: "🎯",
+                question: "Apa keuntungan dari man-to-man defense?",
+                description: "Kelebihan dari sistem pertahanan dimana setiap pemain menjaga satu lawan secara khusus.",
+                correct: "Tanggung jawab jelas untuk setiap pemain",
+                options: ["Lebih mudah dilakukan", "Tanggung jawab jelas untuk setiap pemain", "Menghemat energi", "Cocok untuk semua situasi"],
+                type: "strategy"
+            }
+        ];
+
+        // Game state
+        let currentQuestion = 0;
+        let score = 0;
+        let level = 1;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctCount = 0;
+        let gameQuestions = [];
+        let categoryStats = {
+            technique: { correct: 0, total: 0 },
+            rules: { correct: 0, total: 0 },
+            strategy: { correct: 0, total: 0 }
+        };
+
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+
+        function showStartScreen() {
+            startScreen.classList.remove('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+        }
+
+        function startGame() {
+            // Reset game state
+            currentQuestion = 0;
+            score = 0;
+            level = 1;
+            streak = 0;
+            maxStreak = 0;
+            correctCount = 0;
+            categoryStats = {
+                technique: { correct: 0, total: 0 },
+                rules: { correct: 0, total: 0 },
+                strategy: { correct: 0, total: 0 }
+            };
+            
+            // Shuffle questions and take 15
+            gameQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, 15);
+            
+            // Show game screen
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            
+            // Update UI
+            updateStats();
+            showQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('shots').textContent = correctCount;
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= gameQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const question = gameQuestions[currentQuestion];
+            
+            // Update question display
+            document.getElementById('questionEmoji').textContent = question.emoji;
+            document.getElementById('questionCategory').textContent = question.category;
+            document.getElementById('questionDifficulty').textContent = question.difficulty;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('questionDescription').innerHTML = `<p class="text-gray-700">${question.description}</p>`;
+            
+            // Update progress
+            const progress = ((currentQuestion + 1) / gameQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = Math.round(progress) + '%';
+            document.getElementById('questionCounter').textContent = `${currentQuestion + 1}/${gameQuestions.length}`;
+            
+            // Create answer options
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'bg-white hover:bg-orange-50 border-2 border-gray-200 hover:border-orange-300 rounded-xl p-6 text-left transition-all duration-200 transform hover:scale-102 shadow-lg';
+                button.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full flex items-center justify-center font-bold mr-4 text-lg">
+                            ${String.fromCharCode(65 + index)}
+                        </div>
+                        <span class="text-lg font-medium text-gray-800">${option}</span>
+                    </div>
+                `;
+                button.onclick = () => selectAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+
+            // Add slide-in animation
+            optionsContainer.classList.add('slide-in');
+        }
+
+        function selectAnswer(selectedOption, buttonElement) {
+            const question = gameQuestions[currentQuestion];
+            const isCorrect = selectedOption === question.correct;
+            
+            // Update category stats
+            categoryStats[question.type].total++;
+            
+            // Disable all buttons
+            const allButtons = document.querySelectorAll('#answerOptions button');
+            allButtons.forEach(btn => btn.disabled = true);
+            
+            if (isCorrect) {
+                // Correct answer
+                buttonElement.classList.add('correct-answer');
+                buttonElement.classList.remove('hover:bg-orange-50', 'border-gray-200');
+                buttonElement.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                
+                // Update stats
+                categoryStats[question.type].correct++;
+                
+                // Calculate points based on difficulty and streak
+                let points = 10;
+                if (question.difficulty === 'Sedang') points = 15;
+                if (question.difficulty === 'Sulit') points = 20;
+                points += streak * 2; // Streak bonus
+                
+                score += points;
+                streak++;
+                correctCount++;
+                maxStreak = Math.max(maxStreak, streak);
+                
+                // Level up every 4 correct answers
+                if (correctCount % 4 === 0) {
+                    level++;
+                }
+                
+                updateStats();
+            } else {
+                // Wrong answer
+                buttonElement.classList.add('wrong-answer');
+                buttonElement.classList.remove('hover:bg-orange-50', 'border-gray-200');
+                buttonElement.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                
+                // Show correct answer
+                allButtons.forEach(btn => {
+                    if (btn.textContent.includes(question.correct)) {
+                        btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    }
+                });
+                
+                streak = 0;
+                updateStats();
+            }
+            
+            // Move to next question after delay
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 2500);
+        }
+
+        function showResults() {
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            // Calculate performance
+            const percentage = (correctCount / gameQuestions.length) * 100;
+            let resultEmoji, resultTitle, resultMessage;
+            
+            if (percentage >= 90) {
+                resultEmoji = '🏆';
+                resultTitle = 'MVP Player!';
+                resultMessage = 'Luar biasa! Kamu sudah menguasai basket dengan sangat baik. Siap jadi pemain profesional!';
+            } else if (percentage >= 75) {
+                resultEmoji = '🥇';
+                resultTitle = 'All-Star!';
+                resultMessage = 'Hebat! Pengetahuan basket kamu sudah sangat bagus. Terus berlatih untuk jadi yang terbaik!';
+            } else if (percentage >= 60) {
+                resultEmoji = '🏀';
+                resultTitle = 'Good Player!';
+                resultMessage = 'Bagus! Kamu sudah memahami dasar-dasar basket. Pelajari lebih dalam lagi ya!';
+            } else if (percentage >= 40) {
+                resultEmoji = '⛹️‍♂️';
+                resultTitle = 'Keep Training!';
+                resultMessage = 'Masih perlu banyak latihan. Pelajari lagi teknik dasar dan peraturan basket!';
+            } else {
+                resultEmoji = '💪';
+                resultTitle = 'Rookie Level!';
+                resultMessage = 'Jangan menyerah! Mulai dari dasar dan terus berlatih. Setiap pemain hebat pernah jadi pemula!';
+            }
+            
+            // Update result display
+            document.getElementById('resultEmoji').textContent = resultEmoji;
+            document.getElementById('resultTitle').textContent = resultTitle;
+            document.getElementById('resultMessage').textContent = resultMessage;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctAnswers').textContent = `${correctCount}/${gameQuestions.length}`;
+            document.getElementById('finalLevel').textContent = level;
+            document.getElementById('maxStreak').textContent = maxStreak;
+            
+            // Calculate category percentages
+            const techniquePercentage = categoryStats.technique.total > 0 ? 
+                Math.round((categoryStats.technique.correct / categoryStats.technique.total) * 100) : 0;
+            const rulesPercentage = categoryStats.rules.total > 0 ? 
+                Math.round((categoryStats.rules.correct / categoryStats.rules.total) * 100) : 0;
+            const strategyPercentage = categoryStats.strategy.total > 0 ? 
+                Math.round((categoryStats.strategy.correct / categoryStats.strategy.total) * 100) : 0;
+            
+            document.getElementById('techniqueScore').textContent = techniquePercentage + '%';
+            document.getElementById('rulesScore').textContent = rulesPercentage + '%';
+            document.getElementById('strategyScore').textContent = strategyPercentage + '%';
+        }
+
+        // Initialize game
+        showStartScreen();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987034fcd78c6010',t:'MTc1OTE5ODQ2OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

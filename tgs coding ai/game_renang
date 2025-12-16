@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi Renang - Kelas 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes swim {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(10px) rotate(2deg); }
+            75% { transform: translateX(-10px) rotate(-2deg); }
+        }
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .swimmer { animation: swim 2s ease-in-out infinite; }
+        .wave { animation: wave 1.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-blue-200 to-blue-400 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">🏊‍♂️ Game Edukasi Renang</h1>
+            <p class="text-blue-100 text-lg">Pelajari teknik renang untuk Penjasorkes Kelas 10</p>
+        </div>
+
+        <!-- Score & Level -->
+        <div class="flex justify-between items-center mb-6 bg-white/20 backdrop-blur-sm rounded-lg p-4">
+            <div class="text-white">
+                <span class="text-lg font-semibold">Skor: </span>
+                <span id="score" class="text-2xl font-bold">0</span>
+            </div>
+            <div class="text-white">
+                <span class="text-lg font-semibold">Level: </span>
+                <span id="level" class="text-2xl font-bold">1</span>
+            </div>
+            <div class="text-white">
+                <span class="text-lg font-semibold">Nyawa: </span>
+                <span id="lives" class="text-2xl">❤️❤️❤️</span>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div id="gameArea" class="bg-gradient-to-b from-blue-300 to-blue-600 rounded-lg p-6 mb-6 min-h-96 relative overflow-hidden">
+            <!-- Pool Waves -->
+            <div class="absolute top-0 left-0 w-full h-8 bg-blue-200 wave opacity-50"></div>
+            <div class="absolute top-2 left-0 w-full h-8 bg-blue-100 wave opacity-30" style="animation-delay: 0.5s;"></div>
+            
+            <!-- Swimmer -->
+            <div id="swimmer" class="swimmer absolute top-1/2 left-8 transform -translate-y-1/2 text-4xl">🏊‍♂️</div>
+            
+            <!-- Question Area -->
+            <div id="questionArea" class="bg-white/90 backdrop-blur-sm rounded-lg p-6 mt-16">
+                <h3 id="questionTitle" class="text-xl font-bold text-blue-800 mb-4">Pertanyaan Renang</h3>
+                <p id="questionText" class="text-lg text-gray-700 mb-6">Klik "Mulai Game" untuk memulai!</p>
+                <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="flex justify-center gap-4 mb-6">
+            <button id="startBtn" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+                🎮 Mulai Game
+            </button>
+            <button id="resetBtn" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+                🔄 Reset Game
+            </button>
+            <button id="materiBtn" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+                📚 Materi Renang
+            </button>
+        </div>
+
+        <!-- Materi Section (Hidden by default) -->
+        <div id="materiSection" class="hidden bg-white rounded-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold text-blue-800 mb-4">📚 Materi Renang Kelas 10</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-lg font-semibold text-blue-600 mb-2">🏊‍♂️ Gaya Renang Dasar:</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Gaya Bebas (Freestyle)</li>
+                        <li>Gaya Punggung (Backstroke)</li>
+                        <li>Gaya Dada (Breaststroke)</li>
+                        <li>Gaya Kupu-kupu (Butterfly)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-blue-600 mb-2">🛡️ Keselamatan Renang:</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Pemanasan sebelum berenang</li>
+                        <li>Tidak berenang sendirian</li>
+                        <li>Mengenal kedalaman kolam</li>
+                        <li>Teknik penyelamatan dasar</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div id="gameOverModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg p-8 max-w-md mx-4 text-center">
+                <h2 id="gameOverTitle" class="text-2xl font-bold text-blue-800 mb-4">🎉 Selamat!</h2>
+                <p id="gameOverText" class="text-gray-700 mb-6">Anda telah menyelesaikan game!</p>
+                <div id="finalScore" class="text-xl font-semibold text-blue-600 mb-6">Skor Akhir: 0</div>
+                <button id="playAgainBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">
+                    🎮 Main Lagi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class SwimmingGame {
+            constructor() {
+                this.score = 0;
+                this.level = 1;
+                this.lives = 3;
+                this.currentQuestion = 0;
+                this.gameActive = false;
+                
+                this.questions = [
+                    {
+                        question: "Gaya renang yang paling mudah dipelajari untuk pemula adalah?",
+                        options: ["Gaya Bebas", "Gaya Dada", "Gaya Kupu-kupu", "Gaya Punggung"],
+                        correct: 1,
+                        explanation: "Gaya dada adalah yang termudah karena kepala bisa tetap di atas air."
+                    },
+                    {
+                        question: "Dalam gaya bebas, pernapasan dilakukan dengan cara?",
+                        options: ["Mengangkat kepala ke depan", "Memutar kepala ke samping", "Menahan napas terus", "Bernapas di bawah air"],
+                        correct: 1,
+                        explanation: "Pernapasan gaya bebas dilakukan dengan memutar kepala ke samping."
+                    },
+                    {
+                        question: "Posisi tubuh yang benar saat gaya punggung adalah?",
+                        options: ["Tengkurap", "Terlentang", "Miring ke kiri", "Miring ke kanan"],
+                        correct: 1,
+                        explanation: "Gaya punggung dilakukan dengan posisi tubuh terlentang."
+                    },
+                    {
+                        question: "Gerakan kaki pada gaya dada adalah?",
+                        options: ["Menendang lurus", "Gerakan gunting", "Gerakan melingkar", "Tidak bergerak"],
+                        correct: 1,
+                        explanation: "Gerakan kaki gaya dada seperti gerakan gunting atau katak."
+                    },
+                    {
+                        question: "Hal yang TIDAK boleh dilakukan sebelum berenang adalah?",
+                        options: ["Pemanasan", "Makan berat", "Cek kedalaman kolam", "Stretching"],
+                        correct: 1,
+                        explanation: "Makan berat sebelum berenang dapat menyebabkan kram perut."
+                    },
+                    {
+                        question: "Gaya renang yang membutuhkan koordinasi paling sulit adalah?",
+                        options: ["Gaya Bebas", "Gaya Dada", "Gaya Kupu-kupu", "Gaya Punggung"],
+                        correct: 2,
+                        explanation: "Gaya kupu-kupu membutuhkan koordinasi dan kekuatan yang paling tinggi."
+                    },
+                    {
+                        question: "Fungsi utama pelampung saat belajar renang adalah?",
+                        options: ["Mempercepat renang", "Keselamatan dan kepercayaan diri", "Menambah gaya", "Menghemat tenaga"],
+                        correct: 1,
+                        explanation: "Pelampung memberikan rasa aman dan membangun kepercayaan diri pemula."
+                    },
+                    {
+                        question: "Teknik start yang benar dalam renang adalah?",
+                        options: ["Loncat sembarangan", "Posisi siap, pandangan lurus, loncat dengan kuat", "Masuk air pelan-pelan", "Berlari ke kolam"],
+                        correct: 1,
+                        explanation: "Start yang benar memerlukan posisi siap, fokus, dan loncatan yang kuat."
+                    }
+                ];
+                
+                this.initializeElements();
+                this.bindEvents();
+            }
+            
+            initializeElements() {
+                this.scoreEl = document.getElementById('score');
+                this.levelEl = document.getElementById('level');
+                this.livesEl = document.getElementById('lives');
+                this.questionTextEl = document.getElementById('questionText');
+                this.optionsContainer = document.getElementById('optionsContainer');
+                this.startBtn = document.getElementById('startBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.materiBtn = document.getElementById('materiBtn');
+                this.materiSection = document.getElementById('materiSection');
+                this.gameOverModal = document.getElementById('gameOverModal');
+                this.playAgainBtn = document.getElementById('playAgainBtn');
+                this.swimmer = document.getElementById('swimmer');
+            }
+            
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startGame());
+                this.resetBtn.addEventListener('click', () => this.resetGame());
+                this.materiBtn.addEventListener('click', () => this.toggleMateri());
+                this.playAgainBtn.addEventListener('click', () => this.playAgain());
+            }
+            
+            startGame() {
+                this.gameActive = true;
+                this.startBtn.textContent = '🎮 Game Aktif';
+                this.startBtn.disabled = true;
+                this.loadQuestion();
+            }
+            
+            loadQuestion() {
+                if (this.currentQuestion >= this.questions.length) {
+                    this.endGame(true);
+                    return;
+                }
+                
+                const question = this.questions[this.currentQuestion];
+                this.questionTextEl.textContent = question.question;
+                
+                this.optionsContainer.innerHTML = '';
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'bg-blue-100 hover:bg-blue-200 text-blue-800 p-4 rounded-lg transition-colors text-left';
+                    button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                    button.addEventListener('click', () => this.selectAnswer(index));
+                    this.optionsContainer.appendChild(button);
+                });
+            }
+            
+            selectAnswer(selectedIndex) {
+                if (!this.gameActive) return;
+                
+                const question = this.questions[this.currentQuestion];
+                const buttons = this.optionsContainer.querySelectorAll('button');
+                
+                // Disable all buttons
+                buttons.forEach(btn => btn.disabled = true);
+                
+                if (selectedIndex === question.correct) {
+                    // Correct answer
+                    buttons[selectedIndex].className = 'bg-green-500 text-white p-4 rounded-lg';
+                    this.score += 10 * this.level;
+                    this.updateDisplay();
+                    this.moveSwimmer();
+                    
+                    setTimeout(() => {
+                        this.showExplanation(question.explanation, true);
+                    }, 1000);
+                } else {
+                    // Wrong answer
+                    buttons[selectedIndex].className = 'bg-red-500 text-white p-4 rounded-lg';
+                    buttons[question.correct].className = 'bg-green-500 text-white p-4 rounded-lg';
+                    this.lives--;
+                    this.updateDisplay();
+                    
+                    if (this.lives <= 0) {
+                        setTimeout(() => this.endGame(false), 1500);
+                        return;
+                    }
+                    
+                    setTimeout(() => {
+                        this.showExplanation(question.explanation, false);
+                    }, 1500);
+                }
+            }
+            
+            showExplanation(explanation, correct) {
+                this.questionTextEl.innerHTML = `
+                    <div class="p-4 rounded-lg ${correct ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                        <strong>${correct ? '✅ Benar!' : '💡 Penjelasan:'}</strong><br>
+                        ${explanation}
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    this.currentQuestion++;
+                    if (this.currentQuestion % 3 === 0) {
+                        this.level++;
+                    }
+                    this.loadQuestion();
+                }, 3000);
+            }
+            
+            moveSwimmer() {
+                const currentLeft = parseInt(this.swimmer.style.left) || 32;
+                this.swimmer.style.left = (currentLeft + 50) + 'px';
+                
+                // Add splash effect
+                this.swimmer.style.transform = 'translateY(-50%) scale(1.2)';
+                setTimeout(() => {
+                    this.swimmer.style.transform = 'translateY(-50%) scale(1)';
+                }, 300);
+            }
+            
+            updateDisplay() {
+                this.scoreEl.textContent = this.score;
+                this.levelEl.textContent = this.level;
+                this.livesEl.textContent = '❤️'.repeat(this.lives);
+            }
+            
+            resetGame() {
+                this.score = 0;
+                this.level = 1;
+                this.lives = 3;
+                this.currentQuestion = 0;
+                this.gameActive = false;
+                
+                this.updateDisplay();
+                this.startBtn.textContent = '🎮 Mulai Game';
+                this.startBtn.disabled = false;
+                this.questionTextEl.textContent = 'Klik "Mulai Game" untuk memulai!';
+                this.optionsContainer.innerHTML = '';
+                this.swimmer.style.left = '32px';
+                this.swimmer.style.transform = 'translateY(-50%) scale(1)';
+            }
+            
+            toggleMateri() {
+                this.materiSection.classList.toggle('hidden');
+                this.materiBtn.textContent = this.materiSection.classList.contains('hidden') ? 
+                    '📚 Materi Renang' : '❌ Tutup Materi';
+            }
+            
+            endGame(completed) {
+                this.gameActive = false;
+                const modal = this.gameOverModal;
+                const title = document.getElementById('gameOverTitle');
+                const text = document.getElementById('gameOverText');
+                const finalScore = document.getElementById('finalScore');
+                
+                if (completed) {
+                    title.textContent = '🎉 Selamat!';
+                    text.textContent = 'Anda telah menyelesaikan semua pertanyaan renang!';
+                } else {
+                    title.textContent = '😔 Game Over';
+                    text.textContent = 'Nyawa habis! Pelajari materi lebih lanjut dan coba lagi.';
+                }
+                
+                finalScore.textContent = `Skor Akhir: ${this.score}`;
+                modal.classList.remove('hidden');
+            }
+            
+            playAgain() {
+                this.gameOverModal.classList.add('hidden');
+                this.resetGame();
+            }
+        }
+        
+        // Initialize game when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new SwimmingGame();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fd03b5269d5833',t:'MTc1Nzk5MDU4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

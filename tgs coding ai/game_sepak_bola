@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi Sepak Bola - Kelas 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .ball-bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+        
+        .correct-answer {
+            animation: correctPulse 0.6s ease-in-out;
+        }
+        
+        .wrong-answer {
+            animation: wrongShake 0.6s ease-in-out;
+        }
+        
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-400 via-green-500 to-green-600 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex justify-center items-center mb-4">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mr-4 ball-bounce">
+                    ⚽
+                </div>
+                <h1 class="text-4xl font-bold text-white">Game Edukasi Sepak Bola</h1>
+            </div>
+            <p class="text-green-100 text-lg">Kelas 10 - Pendidikan Jasmani</p>
+        </div>
+
+        <!-- Game Container -->
+        <div class="max-w-4xl mx-auto">
+            <!-- Start Screen -->
+            <div id="startScreen" class="bg-white rounded-2xl shadow-2xl p-8 text-center">
+                <div class="mb-6">
+                    <div class="text-6xl mb-4">⚽</div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Selamat Datang!</h2>
+                    <p class="text-gray-600 text-lg mb-6">
+                        Uji pengetahuan kamu tentang sepak bola melalui 10 pertanyaan menarik!
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <div class="text-2xl mb-2">📚</div>
+                        <h3 class="font-semibold text-gray-800">Aturan & Teknik</h3>
+                        <p class="text-sm text-gray-600">Pelajari peraturan dan teknik dasar</p>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <div class="text-2xl mb-2">🏆</div>
+                        <h3 class="font-semibold text-gray-800">Strategi</h3>
+                        <p class="text-sm text-gray-600">Pahami formasi dan taktik</p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <div class="text-2xl mb-2">🌟</div>
+                        <h3 class="font-semibold text-gray-800">Sejarah</h3>
+                        <p class="text-sm text-gray-600">Kenali sejarah sepak bola</p>
+                    </div>
+                </div>
+                
+                <button onclick="startGame()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-full text-xl transition-all duration-300 transform hover:scale-105">
+                    🚀 Mulai Game
+                </button>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="gameScreen" class="hidden">
+                <!-- Progress Bar -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-600 font-semibold">Pertanyaan <span id="currentQuestion">1</span> dari 10</span>
+                        <span class="text-green-600 font-bold">Skor: <span id="score">0</span></span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div id="progressBar" class="bg-green-500 h-3 rounded-full transition-all duration-500" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl shadow-2xl p-8">
+                    <div class="text-center mb-8">
+                        <div id="questionIcon" class="text-4xl mb-4">⚽</div>
+                        <h2 id="questionText" class="text-2xl font-bold text-gray-800 mb-6"></h2>
+                    </div>
+                    
+                    <div id="answersContainer" class="grid gap-4">
+                        <!-- Answers will be inserted here -->
+                    </div>
+                    
+                    <div id="feedback" class="hidden mt-6 p-4 rounded-lg text-center">
+                        <p id="feedbackText" class="font-semibold mb-2"></p>
+                        <p id="explanationText" class="text-sm"></p>
+                    </div>
+                    
+                    <button id="nextButton" onclick="nextQuestion()" class="hidden w-full mt-6 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300">
+                        Pertanyaan Selanjutnya →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="resultScreen" class="hidden bg-white rounded-2xl shadow-2xl p-8 text-center">
+                <div id="resultIcon" class="text-6xl mb-4"></div>
+                <h2 id="resultTitle" class="text-3xl font-bold mb-4"></h2>
+                <p id="resultMessage" class="text-xl text-gray-600 mb-6"></p>
+                
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Hasil Akhir:</h3>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600" id="finalScore">0</div>
+                            <div class="text-sm text-gray-600">Skor Total</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="correctAnswers">0</div>
+                            <div class="text-sm text-gray-600">Jawaban Benar</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-purple-600" id="percentage">0%</div>
+                            <div class="text-sm text-gray-600">Persentase</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 justify-center">
+                    <button onclick="restartGame()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300">
+                        🔄 Main Lagi
+                    </button>
+                    <button onclick="showStartScreen()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300">
+                        🏠 Menu Utama
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                icon: "⚽",
+                question: "Berapa jumlah pemain dalam satu tim sepak bola yang bermain di lapangan?",
+                answers: ["10 pemain", "11 pemain", "12 pemain", "9 pemain"],
+                correct: 1,
+                explanation: "Setiap tim sepak bola terdiri dari 11 pemain di lapangan, termasuk 1 penjaga gawang dan 10 pemain lapangan."
+            },
+            {
+                icon: "🥅",
+                question: "Apa nama teknik menendang bola dengan menggunakan kaki bagian dalam?",
+                answers: ["Inside kick", "Instep kick", "Outside kick", "Heel kick"],
+                correct: 0,
+                explanation: "Inside kick adalah teknik menendang menggunakan kaki bagian dalam, biasanya untuk passing pendek yang akurat."
+            },
+            {
+                icon: "🏃‍♂️",
+                question: "Berapa lama durasi normal pertandingan sepak bola?",
+                answers: ["80 menit", "90 menit", "100 menit", "120 menit"],
+                correct: 1,
+                explanation: "Pertandingan sepak bola berlangsung 90 menit, dibagi menjadi 2 babak masing-masing 45 menit, plus injury time."
+            },
+            {
+                icon: "🚩",
+                question: "Apa yang dimaksud dengan offside dalam sepak bola?",
+                answers: [
+                    "Pemain berada di luar lapangan",
+                    "Pemain berada lebih dekat ke gawang lawan daripada bola dan pemain lawan terakhir",
+                    "Pemain melakukan pelanggaran",
+                    "Pemain mengganti posisi"
+                ],
+                correct: 1,
+                explanation: "Offside terjadi ketika pemain berada lebih dekat ke garis gawang lawan daripada bola dan pemain lawan kedua terakhir saat bola dimainkan oleh rekan setim."
+            },
+            {
+                icon: "🟨",
+                question: "Kartu kuning diberikan kepada pemain karena:",
+                answers: [
+                    "Pelanggaran berat",
+                    "Peringatan atas pelanggaran atau perilaku tidak sportif",
+                    "Mencetak gol",
+                    "Keluar lapangan tanpa izin"
+                ],
+                correct: 1,
+                explanation: "Kartu kuning adalah peringatan yang diberikan wasit untuk pelanggaran ringan, protes, atau perilaku tidak sportif."
+            },
+            {
+                icon: "🏆",
+                question: "Formasi 4-4-2 dalam sepak bola berarti:",
+                answers: [
+                    "4 bek, 4 gelandang, 2 penyerang",
+                    "4 penyerang, 4 gelandang, 2 bek",
+                    "4 gelandang, 4 bek, 2 penjaga gawang",
+                    "4 pemain cadangan, 4 pemain inti, 2 pelatih"
+                ],
+                correct: 0,
+                explanation: "Formasi 4-4-2 artinya 4 pemain bertahan (bek), 4 gelandang, dan 2 penyerang, tidak termasuk penjaga gawang."
+            },
+            {
+                icon: "🦶",
+                question: "Teknik mengontrol bola dengan dada disebut:",
+                answers: ["Chest control", "Head control", "Thigh control", "Foot control"],
+                correct: 0,
+                explanation: "Chest control adalah teknik mengontrol bola menggunakan dada untuk meredam dan mengarahkan bola."
+            },
+            {
+                icon: "🥅",
+                question: "Tendangan penalti dilakukan dari jarak:",
+                answers: ["10 meter", "11 meter", "12 meter", "15 meter"],
+                correct: 2,
+                explanation: "Tendangan penalti dilakukan dari titik penalti yang berjarak 12 meter dari garis gawang."
+            },
+            {
+                icon: "🌍",
+                question: "Sepak bola modern pertama kali dimainkan di negara:",
+                answers: ["Brasil", "Argentina", "Inggris", "Jerman"],
+                correct: 2,
+                explanation: "Sepak bola modern pertama kali dimainkan di Inggris pada abad ke-19, dengan aturan yang ditetapkan oleh The Football Association pada 1863."
+            },
+            {
+                icon: "⚽",
+                question: "Berapa ukuran standar lapangan sepak bola (panjang)?",
+                answers: ["90-100 meter", "100-110 meter", "110-120 meter", "80-90 meter"],
+                correct: 1,
+                explanation: "Panjang lapangan sepak bola standar adalah 100-110 meter, dengan lebar 64-75 meter sesuai aturan FIFA."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let gameStarted = false;
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            gameStarted = true;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('score').textContent = score;
+            document.getElementById('questionIcon').textContent = question.icon;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full p-4 text-left bg-gray-50 hover:bg-gray-100 rounded-lg border-2 border-transparent hover:border-green-300 transition-all duration-300 transform hover:scale-102';
+                button.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center mr-4 font-bold">${String.fromCharCode(65 + index)}</span>
+                        <span class="font-medium">${answer}</span>
+                    </div>
+                `;
+                button.onclick = () => selectAnswer(index, button);
+                answersContainer.appendChild(button);
+            });
+            
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('nextButton').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIndex, buttonElement) {
+            const question = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            
+            // Disable all buttons
+            const buttons = document.querySelectorAll('#answersContainer button');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            // Show correct answer
+            buttons.forEach((btn, index) => {
+                if (index === question.correct) {
+                    btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    btn.classList.remove('bg-gray-50', 'hover:bg-gray-100');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                    btn.classList.remove('bg-gray-50', 'hover:bg-gray-100');
+                }
+            });
+            
+            // Update score and show feedback
+            if (isCorrect) {
+                score += 10;
+                correctCount++;
+                buttonElement.classList.add('correct-answer');
+                document.getElementById('feedbackText').textContent = '🎉 Benar! Jawaban kamu tepat!';
+                document.getElementById('feedbackText').className = 'font-semibold mb-2 text-green-600';
+            } else {
+                buttonElement.classList.add('wrong-answer');
+                document.getElementById('feedbackText').textContent = '❌ Kurang tepat. Jawaban yang benar adalah: ' + question.answers[question.correct];
+                document.getElementById('feedbackText').className = 'font-semibold mb-2 text-red-600';
+            }
+            
+            document.getElementById('explanationText').textContent = question.explanation;
+            document.getElementById('feedback').classList.remove('hidden');
+            
+            // Show next button or finish game
+            if (currentQuestionIndex < questions.length - 1) {
+                document.getElementById('nextButton').classList.remove('hidden');
+            } else {
+                setTimeout(showResults, 2000);
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctAnswers').textContent = correctCount + '/' + questions.length;
+            document.getElementById('percentage').textContent = percentage + '%';
+            
+            let resultIcon, resultTitle, resultMessage;
+            
+            if (percentage >= 80) {
+                resultIcon = '🏆';
+                resultTitle = 'Luar Biasa!';
+                resultMessage = 'Kamu memiliki pengetahuan sepak bola yang sangat baik!';
+            } else if (percentage >= 60) {
+                resultIcon = '⭐';
+                resultTitle = 'Bagus!';
+                resultMessage = 'Pengetahuan sepak bola kamu cukup baik, terus belajar!';
+            } else {
+                resultIcon = '📚';
+                resultTitle = 'Terus Belajar!';
+                resultMessage = 'Jangan menyerah, pelajari lebih banyak tentang sepak bola!';
+            }
+            
+            document.getElementById('resultIcon').textContent = resultIcon;
+            document.getElementById('resultTitle').textContent = resultTitle;
+            document.getElementById('resultMessage').textContent = resultMessage;
+        }
+
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            startGame();
+        }
+
+        function showStartScreen() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            gameStarted = false;
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9789af6f07aa445e',t:'MTc1Njc4MTI3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

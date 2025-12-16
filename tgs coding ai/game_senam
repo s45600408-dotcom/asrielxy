@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Senam Penjasorkes Kelas 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .bounce-animation {
+            animation: bounce 0.5s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .pulse-correct {
+            animation: pulseGreen 0.6s ease-in-out;
+        }
+        
+        @keyframes pulseGreen {
+            0% { background-color: rgb(34, 197, 94); }
+            50% { background-color: rgb(22, 163, 74); }
+            100% { background-color: rgb(34, 197, 94); }
+        }
+        
+        .shake-wrong {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">🤸‍♀️ Game Senam Penjasorkes 🤸‍♂️</h1>
+            <p class="text-xl text-white opacity-90">Kelas 10 - Pelajari Gerakan Senam dengan Menyenangkan!</p>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="flex justify-center gap-6 mb-8">
+            <div class="bg-white rounded-lg px-6 py-3 shadow-lg">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600" id="score">0</div>
+                    <div class="text-sm text-gray-600">Skor</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg px-6 py-3 shadow-lg">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600" id="level">1</div>
+                    <div class="text-sm text-gray-600">Level</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg px-6 py-3 shadow-lg">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-purple-600" id="streak">0</div>
+                    <div class="text-sm text-gray-600">Streak</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div class="max-w-4xl mx-auto">
+            <!-- Start Screen -->
+            <div id="startScreen" class="bg-white rounded-2xl shadow-2xl p-8 text-center">
+                <div class="text-6xl mb-4">🏃‍♀️</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Selamat Datang di Game Senam!</h2>
+                <p class="text-lg text-gray-600 mb-6">Pelajari berbagai gerakan senam lantai dan senam irama dengan cara yang menyenangkan</p>
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-blue-800 mb-2">🤸‍♀️ Senam Lantai</h3>
+                        <p class="text-sm text-blue-600">Roll depan, roll belakang, handstand, dan lainnya</p>
+                    </div>
+                    <div class="bg-pink-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-pink-800 mb-2">💃 Senam Irama</h3>
+                        <p class="text-sm text-pink-600">Gerakan dengan musik, koordinasi, dan kelenturan</p>
+                    </div>
+                </div>
+                <button onclick="startGame()" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                    🎮 Mulai Bermain
+                </button>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="gameScreen" class="hidden">
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl shadow-2xl p-8 mb-6">
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-4" id="questionEmoji">🤸‍♀️</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4" id="questionText">Pertanyaan akan muncul di sini</h3>
+                        <div class="bg-gray-100 rounded-lg p-4" id="questionDescription">
+                            <p class="text-gray-700">Deskripsi gerakan akan muncul di sini</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Answer Options -->
+                <div class="grid md:grid-cols-2 gap-4 mb-6" id="answerOptions">
+                    <!-- Options will be generated by JavaScript -->
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-gray-700">Progress</span>
+                        <span class="text-sm text-gray-500" id="questionCounter">1/10</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-300" id="progressBar" style="width: 10%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="resultScreen" class="hidden bg-white rounded-2xl shadow-2xl p-8 text-center">
+                <div class="text-6xl mb-4" id="resultEmoji">🎉</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4" id="resultTitle">Selamat!</h2>
+                <div class="text-xl text-gray-600 mb-6" id="resultMessage">Pesan hasil akan muncul di sini</div>
+                
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600" id="finalScore">0</div>
+                        <div class="text-sm text-blue-800">Skor Akhir</div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600" id="correctAnswers">0</div>
+                        <div class="text-sm text-green-800">Jawaban Benar</div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <div class="text-2xl font-bold text-purple-600" id="finalLevel">1</div>
+                        <div class="text-sm text-purple-800">Level Tercapai</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 justify-center">
+                    <button onclick="startGame()" class="bg-gradient-to-r from-green-500 to-blue-600 text-white px-6 py-3 rounded-full font-bold hover:from-green-600 hover:to-blue-700 transform hover:scale-105 transition-all duration-200">
+                        🔄 Main Lagi
+                    </button>
+                    <button onclick="showStartScreen()" class="bg-gradient-to-r from-gray-500 to-gray-600 text-white px-6 py-3 rounded-full font-bold hover:from-gray-600 hover:to-gray-700 transform hover:scale-105 transition-all duration-200">
+                        🏠 Menu Utama
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game data
+        const questions = [
+            {
+                emoji: "🤸‍♀️",
+                question: "Apa nama gerakan ini?",
+                description: "Gerakan berguling ke depan dengan posisi badan membulat, dimulai dari posisi jongkok dan berakhir dengan posisi jongkok kembali.",
+                correct: "Roll Depan (Forward Roll)",
+                options: ["Roll Depan (Forward Roll)", "Roll Belakang", "Handstand", "Cartwheel"]
+            },
+            {
+                emoji: "🤸‍♂️",
+                question: "Gerakan senam lantai apa ini?",
+                description: "Posisi tubuh terbalik dengan kedua tangan sebagai tumpuan dan kaki lurus ke atas. Membutuhkan keseimbangan dan kekuatan lengan.",
+                correct: "Handstand",
+                options: ["Headstand", "Handstand", "Bridge", "Roll Depan"]
+            },
+            {
+                emoji: "💃",
+                question: "Dalam senam irama, apa yang dimaksud dengan gerakan ini?",
+                description: "Gerakan mengayun lengan dengan ritme musik, biasanya dilakukan dengan koordinasi kaki dan mengikuti irama yang teratur.",
+                correct: "Ayunan Lengan",
+                options: ["Ayunan Lengan", "Lompat Tali", "Gerakan Kaki", "Putaran Badan"]
+            },
+            {
+                emoji: "🤸‍♀️",
+                question: "Apa nama teknik ini?",
+                description: "Gerakan berguling ke belakang dengan posisi badan membulat, dimulai dari posisi duduk dan berakhir dengan posisi jongkok.",
+                correct: "Roll Belakang (Backward Roll)",
+                options: ["Roll Depan", "Roll Belakang (Backward Roll)", "Salto", "Bridge"]
+            },
+            {
+                emoji: "🏃‍♀️",
+                question: "Gerakan senam lantai ini adalah?",
+                description: "Gerakan menyamping seperti roda dengan tumpuan bergantian antara tangan kanan-kiri dan kaki kanan-kiri.",
+                correct: "Cartwheel (Roda)",
+                options: ["Handspring", "Cartwheel (Roda)", "Round Off", "Walkover"]
+            },
+            {
+                emoji: "💃",
+                question: "Dalam senam irama, gerakan ini disebut?",
+                description: "Gerakan melangkah dengan pola tertentu mengikuti irama musik, biasanya kombinasi langkah maju, mundur, dan samping.",
+                correct: "Langkah Dasar",
+                options: ["Langkah Dasar", "Lompat Ganda", "Putaran Cepat", "Gerakan Tangan"]
+            },
+            {
+                emoji: "🤸‍♂️",
+                question: "Apa nama posisi ini?",
+                description: "Posisi melengkung ke belakang dengan tumpuan pada kedua tangan dan kaki, membentuk seperti jembatan.",
+                correct: "Bridge (Kayang)",
+                options: ["Handstand", "Bridge (Kayang)", "Backbend", "Arch"]
+            },
+            {
+                emoji: "💃",
+                question: "Gerakan senam irama ini adalah?",
+                description: "Gerakan memutar badan dengan koordinasi lengan dan kaki, mengikuti tempo musik dengan gerakan yang mengalir.",
+                correct: "Putaran Badan",
+                options: ["Ayunan Samping", "Putaran Badan", "Lompat Putar", "Gerakan Spiral"]
+            },
+            {
+                emoji: "🤸‍♀️",
+                question: "Teknik senam lantai ini disebut?",
+                description: "Posisi kepala di bawah dengan tumpuan pada kepala dan kedua tangan membentuk segitiga, kaki lurus ke atas.",
+                correct: "Headstand (Sikap Lilin)",
+                options: ["Handstand", "Headstand (Sikap Lilin)", "Shoulder Stand", "Bridge"]
+            },
+            {
+                emoji: "💃",
+                question: "Dalam senam irama, apa ini?",
+                description: "Gerakan melompat dengan kedua kaki secara bersamaan mengikuti irama musik, dapat dilakukan di tempat atau berpindah tempat.",
+                correct: "Lompat Irama",
+                options: ["Lompat Tinggi", "Lompat Irama", "Lompat Jauh", "Skip Step"]
+            }
+        ];
+
+        // Game state
+        let currentQuestion = 0;
+        let score = 0;
+        let level = 1;
+        let streak = 0;
+        let correctCount = 0;
+        let gameQuestions = [];
+
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+
+        function showStartScreen() {
+            startScreen.classList.remove('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+        }
+
+        function startGame() {
+            // Reset game state
+            currentQuestion = 0;
+            score = 0;
+            level = 1;
+            streak = 0;
+            correctCount = 0;
+            
+            // Shuffle questions
+            gameQuestions = [...questions].sort(() => Math.random() - 0.5);
+            
+            // Show game screen
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            
+            // Update UI
+            updateStats();
+            showQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('streak').textContent = streak;
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= gameQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const question = gameQuestions[currentQuestion];
+            
+            // Update question display
+            document.getElementById('questionEmoji').textContent = question.emoji;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('questionDescription').innerHTML = `<p class="text-gray-700">${question.description}</p>`;
+            
+            // Update progress
+            const progress = ((currentQuestion + 1) / gameQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('questionCounter').textContent = `${currentQuestion + 1}/${gameQuestions.length}`;
+            
+            // Create answer options
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'bg-white hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 rounded-xl p-6 text-left transition-all duration-200 transform hover:scale-105 shadow-lg';
+                button.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold mr-4">
+                            ${String.fromCharCode(65 + index)}
+                        </div>
+                        <span class="text-lg font-medium text-gray-800">${option}</span>
+                    </div>
+                `;
+                button.onclick = () => selectAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedOption, buttonElement) {
+            const question = gameQuestions[currentQuestion];
+            const isCorrect = selectedOption === question.correct;
+            
+            // Disable all buttons
+            const allButtons = document.querySelectorAll('#answerOptions button');
+            allButtons.forEach(btn => btn.disabled = true);
+            
+            if (isCorrect) {
+                // Correct answer
+                buttonElement.classList.add('pulse-correct');
+                buttonElement.classList.remove('hover:bg-blue-50', 'border-gray-200');
+                buttonElement.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                
+                // Update score and streak
+                const points = 10 + (streak * 2) + (level * 5);
+                score += points;
+                streak++;
+                correctCount++;
+                
+                // Level up every 3 correct answers
+                if (correctCount % 3 === 0) {
+                    level++;
+                }
+                
+                updateStats();
+            } else {
+                // Wrong answer
+                buttonElement.classList.add('shake-wrong');
+                buttonElement.classList.remove('hover:bg-blue-50', 'border-gray-200');
+                buttonElement.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                
+                // Show correct answer
+                allButtons.forEach(btn => {
+                    if (btn.textContent.includes(question.correct)) {
+                        btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    }
+                });
+                
+                streak = 0;
+                updateStats();
+            }
+            
+            // Move to next question after delay
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 2000);
+        }
+
+        function showResults() {
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            // Calculate performance
+            const percentage = (correctCount / gameQuestions.length) * 100;
+            let resultEmoji, resultTitle, resultMessage;
+            
+            if (percentage >= 90) {
+                resultEmoji = '🏆';
+                resultTitle = 'Luar Biasa!';
+                resultMessage = 'Kamu adalah ahli senam sejati! Pengetahuan tentang gerakan senam sangat baik!';
+            } else if (percentage >= 70) {
+                resultEmoji = '🎉';
+                resultTitle = 'Bagus Sekali!';
+                resultMessage = 'Pemahaman tentang senam sudah sangat baik. Terus berlatih!';
+            } else if (percentage >= 50) {
+                resultEmoji = '👍';
+                resultTitle = 'Cukup Baik!';
+                resultMessage = 'Masih perlu belajar lebih banyak tentang gerakan senam. Semangat!';
+            } else {
+                resultEmoji = '💪';
+                resultTitle = 'Terus Belajar!';
+                resultMessage = 'Jangan menyerah! Pelajari lagi materi senam dan coba lagi.';
+            }
+            
+            // Update result display
+            document.getElementById('resultEmoji').textContent = resultEmoji;
+            document.getElementById('resultTitle').textContent = resultTitle;
+            document.getElementById('resultMessage').textContent = resultMessage;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctAnswers').textContent = `${correctCount}/${gameQuestions.length}`;
+            document.getElementById('finalLevel').textContent = level;
+        }
+
+        // Initialize game
+        showStartScreen();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98702b04d057f876',t:'MTc1OTE5ODA2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
